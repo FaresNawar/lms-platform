@@ -6,8 +6,10 @@ import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { useIsDesktop } from '../lib/useIsDesktop'
 import { useRunner } from '../lib/useRunner'
+import { useSubmissions } from '../lib/useSubmissions'
 import CodeEditor from '../components/CodeEditor'
 import Output from '../components/Output'
+import SubmissionCard from '../components/SubmissionCard'
 
 // `flush` panes (editor, web preview) fill the whole pane with no padding.
 // The absolute-inset trick gives children a guaranteed height to fill.
@@ -38,7 +40,10 @@ function LessonView({ id }) {
     const [code, setCode] = useState('')
     const [error, setError] = useState('')
     const [webRun, setWebRun] = useState(null) // { id, code } for the live preview
+    const [saved, setSaved] = useState(false)
     const runner = useRunner(lesson?.course.language)
+    // Only students submit here; instructors review on their own page
+    const submissions = useSubmissions(lesson && !lesson.is_owner ? lesson.assignment?.id : null)
 
     // Drafts are saved per user AND per assignment, so two people sharing
     // a browser never see each other's work.
@@ -76,6 +81,7 @@ function LessonView({ id }) {
     function onCodeChange(value) {
         setCode(value)
         localStorage.setItem(draftKey(a.id), value)
+        setSaved(true)
     }
 
     function resetCode() {
@@ -84,6 +90,13 @@ function LessonView({ id }) {
         setCode(a.starter_code ?? '')
     }
 
+    function submit() {
+        if (!window.confirm('Submit this code for grading?')) return
+        submissions.submit(code)
+    }
+
+    const isStudent = !lesson.is_owner
+
     function run() {
         if (isWeb) setWebRun({ id: Date.now(), code })
         else runner.run(code)
@@ -91,13 +104,9 @@ function LessonView({ id }) {
 
     const lessonPane = (
         <Pane title="Lesson">
-            {lesson.content_type === 'markdown' ? (
-                <article className="prose prose-invert max-w-none">
-                    <ReactMarkdown>{lesson.content}</ReactMarkdown>
-                </article>
-            ) : (
-                <p className="text-slate-400">PDF lessons will be viewable here.</p>
-            )}
+            <article className="prose prose-invert max-w-none">
+                <ReactMarkdown>{lesson.content}</ReactMarkdown>
+            </article>
 
             {a && (
                 <div className="mt-8 rounded-xl border border-emerald-400/30 bg-emerald-400/5 p-4">
@@ -109,7 +118,26 @@ function LessonView({ id }) {
                             <p className="mt-1 whitespace-pre-wrap text-sm text-slate-400">{a.requirements}</p>
                         </>
                     )}
+                    <p className="mt-3 text-xs text-slate-500">Max score: {a.max_score}</p>
                 </div>
+            )}
+
+            {a && isStudent && (
+                <div className="mt-6 space-y-2">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Your submissions</h3>
+                    {submissions.error && <p className="text-sm text-red-400">{submissions.error}</p>}
+                    {submissions.items.length === 0 ? (
+                        <p className="text-sm text-slate-500">Run your code, then press Submit to get a grade and feedback.</p>
+                    ) : (
+                        submissions.items.map((s) => <SubmissionCard key={s.id} submission={s} maxScore={a.max_score} />)
+                    )}
+                </div>
+            )}
+
+            {a && !isStudent && (
+                <Link to={`/teach/lessons/${lesson.id}/submissions`} className="mt-6 inline-block text-sm text-emerald-400 hover:underline">
+                    View student submissions →
+                </Link>
             )}
         </Pane>
     )
@@ -121,6 +149,7 @@ function LessonView({ id }) {
             actions={
                 a && (
                     <span className="flex items-center gap-3 normal-case tracking-normal">
+                        {saved && <span className="text-slate-600">Draft saved</span>}
                         <button onClick={resetCode} className="text-slate-500 hover:text-slate-200">
                             Reset
                         </button>
@@ -131,6 +160,15 @@ function LessonView({ id }) {
                         ) : (
                             <button onClick={run} className="rounded bg-emerald-500 px-3 py-0.5 font-semibold text-slate-900 hover:bg-emerald-400">
                                 ▶ Run
+                            </button>
+                        )}
+                        {isStudent && (
+                            <button
+                                onClick={submit}
+                                disabled={submissions.submitting || submissions.grading}
+                                className="rounded border border-emerald-400 px-3 py-0.5 font-semibold text-emerald-300 hover:bg-emerald-400/10 disabled:opacity-50"
+                            >
+                                {submissions.submitting || submissions.grading ? 'Grading…' : 'Submit'}
                             </button>
                         )}
                     </span>
@@ -168,6 +206,7 @@ function LessonView({ id }) {
                     Lesson {lesson.position} of {lesson.total}
                 </span>
                 <div className="ml-auto flex gap-2">
+                    {lesson.is_owner && <Link to={`/teach/lessons/${lesson.id}`} className={navBtn}>Edit lesson</Link>}
                     {lesson.prev_id && <Link to={`/lessons/${lesson.prev_id}`} className={navBtn}>Previous</Link>}
                     {lesson.next_id && <Link to={`/lessons/${lesson.next_id}`} className={navBtn}>Next</Link>}
                 </div>

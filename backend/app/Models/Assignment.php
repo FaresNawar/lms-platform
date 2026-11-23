@@ -8,6 +8,13 @@ class Assignment extends Model
 {
     protected $guarded = [];
 
-    public function lesson()      { return $this->belongsTo(Lesson::class); }
-    public function submissions() { return $this->hasMany(Submission::class); }
+    public function lesson()
+    {
+        return $this->belongsTo(Lesson::class);
+    }
+
+    public function submissions()
+    {
+        return $this->hasMany(Submission::class);
+    }
 }

@@ -12,17 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('submissions', function (Blueprint $table) {
-    $table->id();
-    $table->foreignId('assignment_id')->constrained()->cascadeOnDelete();
-    $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-    $table->longText('code');
-    $table->string('status')->default('pending'); // pending | graded | failed
-    $table->unsignedInteger('score')->nullable(); // the AI's grade
-    $table->text('feedback')->nullable();         // the AI's feedback
-    $table->unsignedInteger('override_score')->nullable(); // instructor's correction
-    $table->text('override_comment')->nullable();
-    $table->timestamps();
-});
+            $table->id();
+            $table->foreignId('assignment_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->longText('code');
+            $table->string('status')->default('pending'); // pending | graded | failed
+            $table->unsignedInteger('score')->nullable(); // the AI's grade
+            $table->text('feedback')->nullable();         // the AI's feedback
+            $table->unsignedInteger('override_score')->nullable(); // instructor's correction
+            $table->text('override_comment')->nullable();
+            $table->timestamps();
+        });
     }
 
     /**

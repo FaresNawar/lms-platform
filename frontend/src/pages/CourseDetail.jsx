@@ -3,6 +3,19 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 
+// My best score on the lesson's task, or whether it has one at all
+function LessonScore({ lesson }) {
+    if (!lesson.assignment_id) return null
+    if (lesson.best_score === null || lesson.best_score === undefined) {
+        return <span className="float-right text-xs text-slate-500">Task</span>
+    }
+    return (
+        <span className="float-right text-sm text-emerald-300">
+            ✓ {lesson.best_score} / {lesson.max_score}
+        </span>
+    )
+}
+
 export default function CourseDetail() {
     const { id } = useParams()
     const { profile } = useAuth()
@@ -46,6 +59,11 @@ export default function CourseDetail() {
         <>
             <h1 className="text-3xl font-bold">{course.title}</h1>
             <p className="mt-1 text-sm text-slate-500">Taught by {course.instructor}</p>
+            {course.is_owner && (
+                <Link to={`/teach/courses/${course.id}`} className="mt-3 inline-block text-sm text-emerald-400 hover:underline">
+                    Edit this course →
+                </Link>
+            )}
             <p className="mt-4 max-w-2xl text-slate-300">{course.description}</p>
 
             {profile.role === 'student' &&
@@ -81,6 +99,7 @@ export default function CourseDetail() {
                             >
                                 <span className="mr-3 text-slate-500">{i + 1}.</span>
                                 {l.title}
+                                <LessonScore lesson={l} />
                             </Link>
                         ) : (
                             <div className="rounded-lg border border-slate-800 bg-slate-800/50 px-4 py-3 text-slate-500">

@@ -49,12 +49,12 @@ export function AuthProvider({ children }) {
         }
     }
 
-    async function signup({ name, email, password, role }) {
+    async function signup({ name, email, password }) {
         busy.current = true
         try {
             const cred = await createUserWithEmailAndPassword(auth, email, password)
             try {
-                setProfile(await api('/api/register', { method: 'POST', body: { name, role } }))
+                setProfile(await api('/api/register', { method: 'POST', body: { name } }))
             } catch (e) {
                 await deleteUser(cred.user) // don't leave a Firebase account with no profile
                 throw e

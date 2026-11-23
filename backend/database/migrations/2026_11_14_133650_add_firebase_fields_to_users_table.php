@@ -10,19 +10,19 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::table('users', function (Blueprint $table) {
-        $table->string('firebase_uid')->nullable()->unique();
-        $table->string('role')->default('student');
-        $table->string('password')->nullable()->change(); // Firebase owns passwords
-    });
-}
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('firebase_uid')->nullable()->unique();
+            $table->string('role')->default('student');
+            $table->string('password')->nullable()->change(); // Firebase owns passwords
+        });
+    }
 
-public function down(): void
-{
-    Schema::table('users', function (Blueprint $table) {
-        $table->dropUnique(['firebase_uid']);
-        $table->dropColumn(['firebase_uid', 'role']);
-    });
-}
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropUnique(['firebase_uid']);
+            $table->dropColumn(['firebase_uid', 'role']);
+        });
+    }
 };

@@ -12,14 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('courses', function (Blueprint $table) {
-    $table->id();
-    $table->foreignId('instructor_id')->constrained('users')->cascadeOnDelete();
-    $table->string('title');
-    $table->text('description')->nullable();
-    $table->string('language')->default('web'); // web | javascript | python
-    $table->boolean('is_published')->default(false);
-    $table->timestamps();
-});
+            $table->id();
+            $table->foreignId('instructor_id')->constrained('users')->cascadeOnDelete();
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->string('language')->default('web'); // web | javascript | python
+            $table->boolean('is_published')->default(false);
+            $table->timestamps();
+        });
     }
 
     /**

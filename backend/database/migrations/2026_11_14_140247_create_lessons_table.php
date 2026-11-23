@@ -12,15 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('lessons', function (Blueprint $table) {
-    $table->id();
-    $table->foreignId('course_id')->constrained()->cascadeOnDelete();
-    $table->string('title');
-    $table->unsignedInteger('position')->default(0);
-    $table->string('content_type')->default('markdown'); // markdown | pdf
-    $table->longText('content')->nullable();             // the Markdown text
-    $table->string('file_path')->nullable();             // uploaded PDF
-    $table->timestamps();
-});
+            $table->id();
+            $table->foreignId('course_id')->constrained()->cascadeOnDelete();
+            $table->string('title');
+            $table->unsignedInteger('position')->default(0);
+            $table->string('content_type')->default('markdown'); // markdown | pdf
+            $table->longText('content')->nullable();             // the Markdown text
+            $table->string('file_path')->nullable();             // uploaded PDF
+            $table->timestamps();
+        });
     }
 
     /**

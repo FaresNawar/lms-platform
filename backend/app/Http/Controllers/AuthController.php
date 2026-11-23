@@ -24,23 +24,24 @@ class AuthController extends Controller
     {
         $claims = $request->attributes->get('firebase');
 
-        $data = $request->validate([
-            'name' => 'required|string|max:100',
-            'role' => 'required|in:student,instructor',
-        ]);
-
         // Idempotent: registering twice returns the existing profile
         $user = User::where('firebase_uid', $claims->sub)->first();
         if ($user) {
             return response()->json($user);
         }
 
-        $user = new User();
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+        ]);
+
+        // Everyone signs up as a student. Instructors are promoted by an admin:
+        // php artisan app:make-instructor {email}
+        $user = new User;
         $user->forceFill([
             'firebase_uid' => $claims->sub,
             'email' => $claims->email ?? null,
             'name' => $data['name'],
-            'role' => $data['role'],
+            'role' => 'student',
         ])->save();
 
         return response()->json($user, 201);

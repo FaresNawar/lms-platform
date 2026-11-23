@@ -36,6 +36,12 @@ return [
     ],
 
     'firebase' => [
-    'project_id' => env('FIREBASE_PROJECT_ID'),
+        'project_id' => env('FIREBASE_PROJECT_ID'),
+    ],
+
+    // Claude grades the students' code (see App\Services\AiGrader)
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
     ],
 ];

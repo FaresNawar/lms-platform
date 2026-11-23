@@ -12,15 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('assignments', function (Blueprint $table) {
-    $table->id();
-    $table->foreignId('lesson_id')->constrained()->cascadeOnDelete();
-    $table->string('title');
-    $table->text('instructions');              // what the student sees
-    $table->text('requirements')->nullable();  // grading criteria, sent to the AI
-    $table->longText('starter_code')->nullable();
-    $table->unsignedInteger('max_score')->default(100);
-    $table->timestamps();
-});
+            $table->id();
+            $table->foreignId('lesson_id')->constrained()->cascadeOnDelete();
+            $table->string('title');
+            $table->text('instructions');              // what the student sees
+            $table->text('requirements')->nullable();  // grading criteria, sent to the AI
+            $table->longText('starter_code')->nullable();
+            $table->unsignedInteger('max_score')->default(100);
+            $table->timestamps();
+        });
     }
 
     /**
