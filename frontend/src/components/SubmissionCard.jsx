@@ -27,7 +27,9 @@ export default function SubmissionCard({ submission: s, maxScore, showStudent = 
 
             {s.feedback && (
                 <p className="mt-2 whitespace-pre-wrap text-slate-300">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">AI feedback · </span>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        {s.status === 'failed' ? 'Note · ' : 'AI feedback · '}
+                    </span>
                     {s.feedback}
                 </p>
             )}

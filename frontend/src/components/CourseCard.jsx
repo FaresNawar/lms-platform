@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { languageLabels } from '../lib/languages'
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+
 function Progress({ done, total }) {
     const percent = total ? Math.round((done / total) * 100) : 0
     return (
@@ -42,7 +44,7 @@ export default function CourseCard({ course, to }) {
             <h3 className="text-lg font-semibold text-slate-100">{course.title}</h3>
             <p className="mt-1 line-clamp-2 text-sm text-slate-400">{course.description}</p>
             <p className="mt-4 text-xs text-slate-500">
-                {teaching ? `${course.students_count} students` : course.instructor} · {course.lessons_count} lessons
+                {teaching ? plural(course.students_count, 'student') : course.instructor} · {plural(course.lessons_count, 'lesson')}
             </p>
             {course.tasks_count > 0 && <Progress done={course.tasks_done} total={course.tasks_count} />}
         </Link>
